@@ -13,7 +13,7 @@ dataset/
 runs/
 
 # Predictions output
-predictions/
+/predictions/
 
 # Testing images
 Testing/
