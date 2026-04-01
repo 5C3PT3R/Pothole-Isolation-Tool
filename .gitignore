@@ -1,0 +1,26 @@
+# Virtual environment
+.venv/
+
+# Dataset (too large for GitHub)
+RDD2022/
+dataset/
+
+# Model weights
+*.pt
+*.onnx
+
+# Runs/training outputs (large)
+runs/
+
+# Predictions output
+predictions/
+
+# Testing images
+Testing/
+
+# Python
+__pycache__/
+*.pyc
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
