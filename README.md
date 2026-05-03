@@ -118,7 +118,7 @@ pip install -r requirements.txt
 
 Place the trained models:
 - YOLO weights are loaded automatically from `runs/detect/runs/road_damage_india/weights/best.pt`
-- Drop `Severity_classifier.pkl` into `app/models/` (severity step is skipped if missing)
+- Drop `Severity_classifier.pkl` into `app/models/`. To train it yourself, run `train_severity.ipynb` (downloads the Kaggle severity dataset and trains a ResNet34 in ~2 min on a modern GPU). The severity step is skipped automatically if the file is missing.
 
 ### Run
 
@@ -134,14 +134,24 @@ The app provides:
 
 ### Severity Classifier
 
-| Code | Severity | Description |
-|------|----------|-------------|
-| S | Severe | Critical damage requiring immediate repair |
-| A | High | Significant damage |
-| B | Moderate | Noticeable damage |
-| C | Minor | Cosmetic / shallow damage |
+| Class | Severity | Color |
+|-------|----------|-------|
+| `major_pothole` | Major | Red |
+| `medium_pothole` | Medium | Orange |
+| `minor_pothole` | Minor | Green |
 
-Trained by Rohan using fastai + ResNet34. See `app/models/README.md` for details.
+Trained with fastai + ResNet34 on the [Annotated Potholes with Severity Levels](https://www.kaggle.com/datasets/idanbaru/annotated-potholes-with-severity-levels) dataset. The pipeline crops each YOLO-detected pothole bbox, resizes to 224×224, and runs the ResNet34 classifier.
+
+**Severity model performance (8 epochs fine-tuning, 224 px crops):**
+
+| Metric | Score |
+|--------|-------|
+| Accuracy | 0.723 |
+| Macro F1 | 0.729 |
+| Macro Precision | 0.735 |
+| Macro Recall | 0.725 |
+
+Training notebook: `train_severity.ipynb`. Model is too large for git (87 MB) — see [Releases](https://github.com/5C3PT3R/Pothole-Isolation-Tool/releases) for the trained `.pkl`, or run the notebook to train your own.
 
 ## Dataset
 

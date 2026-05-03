@@ -4,6 +4,7 @@
 # Dataset (too large for GitHub)
 RDD2022/
 dataset/
+severity_data/
 
 # Model weights
 *.pt

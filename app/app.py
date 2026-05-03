@@ -31,13 +31,18 @@ CLASS_COLORS = [(231, 76, 60), (52, 152, 219), (155, 89, 182),
                 (241, 196, 15), (46, 204, 113)]
 POTHOLE_CLASS_ID = 4
 
-# Severity mapping (S=highest, C=lowest)
+# Severity mapping — supports both the bbox-trained 3-class model
+# (minor/medium/major) and the older S/A/B/C label scheme.
 SEVERITY_MAP = {
+    'major_pothole': ('Major', '#c0392b'),
+    'medium_pothole': ('Medium', '#e67e22'),
+    'minor_pothole': ('Minor', '#27ae60'),
     'S': ('Severe', '#c0392b'),
     'A': ('High', '#e67e22'),
     'B': ('Moderate', '#f1c40f'),
     'C': ('Minor', '#27ae60'),
 }
+SEVERITY_ORDER = ['major_pothole', 'medium_pothole', 'minor_pothole', 'S', 'A', 'B', 'C']
 
 
 # ---------- Model loading (cached) ----------
@@ -90,8 +95,8 @@ def draw_detections(pil_img, detections, severities=None):
         label = f"{d['class_name']} {d['conf']:.2f}"
         if severities and i in severities:
             sev_code, _ = severities[i]
-            sev_text = SEVERITY_MAP.get(sev_code, (sev_code, ''))[0]
-            label = f"{d['class_name']} | {sev_text}"
+            sev_text = SEVERITY_MAP.get(sev_code, (sev_code, '#888'))[0]
+            label = f"{sev_text} Pothole"
 
         (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.5, 1)
         cv2.rectangle(img, (x1, y1 - th - 8), (x1 + tw + 4, y1), color, -1)
@@ -180,12 +185,12 @@ with col2:
         sev_counts = {}
         for sev_code, _ in severities.values():
             sev_counts[sev_code] = sev_counts.get(sev_code, 0) + 1
-        for code in ['S', 'A', 'B', 'C']:
+        for code in SEVERITY_ORDER:
             if code in sev_counts:
                 label, color = SEVERITY_MAP[code]
                 st.markdown(
                     f"<div style='padding:8px;background:{color};color:white;border-radius:4px;margin-bottom:4px;'>"
-                    f"{label} ({code}): <b>{sev_counts[code]}</b></div>",
+                    f"{label}: <b>{sev_counts[code]}</b></div>",
                     unsafe_allow_html=True,
                 )
 
@@ -198,7 +203,8 @@ if detections:
         sev = '—'
         if i in severities:
             sev_code, sev_conf = severities[i]
-            sev = f"{SEVERITY_MAP[sev_code][0]} ({sev_conf:.2f})"
+            sev_label = SEVERITY_MAP.get(sev_code, (sev_code, ''))[0]
+            sev = f"{sev_label} ({sev_conf:.2f})"
         rows.append({
             'ID': i + 1,
             'Damage Type': d['class_name'],
