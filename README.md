@@ -1,6 +1,20 @@
 # Pothole Isolation Tool
 
-Road damage detection system using **YOLOv8m** trained on the [RDD2022 India dataset](https://github.com/sekilab/RoadDamageDetector). Detects and classifies 5 types of road damage from images.
+Road damage detection + severity classification system. Combines a **YOLOv8m** detector (trained on [RDD2022 India](https://github.com/sekilab/RoadDamageDetector)) with a **fastai ResNet34** severity classifier. Includes a Streamlit web frontend for end-to-end inference.
+
+## Pipeline
+
+```
+Image Upload
+    ↓
+YOLOv8m Detector  →  Bounding boxes for 5 damage types
+    ↓
+For each "Pothole" detection:
+    ↓
+Crop region → Severity Classifier (S/A/B/C)
+    ↓
+Annotated image + severity table
+```
 
 ## Classes
 
@@ -90,6 +104,44 @@ from ultralytics import YOLO
 model = YOLO('path/to/best.pt')
 results = model.predict(source='path/to/images', conf=0.25, save=True)
 ```
+
+## Web Frontend (Streamlit)
+
+The `app/` folder contains an integrated web app that runs both the YOLO detector and the severity classifier on uploaded images.
+
+### Setup
+
+```bash
+cd app
+pip install -r requirements.txt
+```
+
+Place the trained models:
+- YOLO weights are loaded automatically from `runs/detect/runs/road_damage_india/weights/best.pt`
+- Drop `Severity_classifier.pkl` into `app/models/` (severity step is skipped if missing)
+
+### Run
+
+```bash
+streamlit run app/app.py
+```
+
+The app provides:
+- Image upload and adjustable confidence threshold
+- Annotated image with bounding boxes for all damage types
+- Per-pothole severity rating (Severe / High / Moderate / Minor)
+- Per-detection table and a downloadable annotated result
+
+### Severity Classifier
+
+| Code | Severity | Description |
+|------|----------|-------------|
+| S | Severe | Critical damage requiring immediate repair |
+| A | High | Significant damage |
+| B | Moderate | Noticeable damage |
+| C | Minor | Cosmetic / shallow damage |
+
+Trained by Rohan using fastai + ResNet34. See `app/models/README.md` for details.
 
 ## Dataset
 

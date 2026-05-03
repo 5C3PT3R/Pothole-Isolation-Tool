@@ -8,6 +8,7 @@ dataset/
 # Model weights
 *.pt
 *.onnx
+*.pkl
 
 # Runs/training outputs (large)
 runs/
